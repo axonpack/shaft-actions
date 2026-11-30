@@ -126,6 +126,13 @@ export function parseGates(x: unknown): Gate[] | undefined {
     .map(({ gate, status, reason }) => ({ gate, status, reason }));
 }
 
+/**
+ * A text field of the reply as a string. A model can send a list or leave one out; the summary
+ * calls string methods on every one, so anything else would fail the post.
+ */
+const text = (x: unknown): string =>
+  typeof x === 'string' ? x : Array.isArray(x) ? x.filter((v) => typeof v === 'string').join('\n') : '';
+
 /** Our own check of the reply, so a bad one is retried instead of posted. */
 export function parseReview(x: unknown): Review | undefined {
   const r = x as Review;
@@ -150,7 +157,12 @@ export function parseReview(x: unknown): Review | undefined {
     findings: r.findings.map(({ url: _, ...f }) => f),
     resolved: Array.isArray(r.resolved) ? r.resolved : [],
     checked: Array.isArray(r.checked) ? r.checked.filter((c) => typeof c === 'string') : [],
-    not_checked: r.not_checked ?? '',
+    type: text(r.type),
+    confidence: typeof r.confidence === 'number' && Number.isFinite(r.confidence) ? Math.min(100, Math.max(0, Math.round(r.confidence))) : 0,
+    claim: text(r.claim),
+    impact: text(r.impact),
+    scope: text(r.scope),
+    not_checked: text(r.not_checked),
   };
 }
 
