@@ -154,7 +154,7 @@ export function parseReview(x: unknown): Review | undefined {
     ...(walkthrough && { walkthrough }),
     ...(gates && { gates }),
     // Only a script links a finding to a page; the model's text never picks where a link goes.
-    findings: r.findings.map(({ url: _, ...f }) => f),
+    findings: r.findings.map(({ url: _, ...f }) => ({ ...f, ...(f.suggestion !== undefined && { suggestion: text(f.suggestion) }) })),
     resolved: Array.isArray(r.resolved) ? r.resolved : [],
     checked: Array.isArray(r.checked) ? r.checked.filter((c) => typeof c === 'string') : [],
     type: text(r.type),

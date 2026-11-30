@@ -59520,7 +59520,7 @@ function parseReview(x) {
     ...rest,
     ...walkthrough && { walkthrough },
     ...gates && { gates },
-    findings: r.findings.map(({ url: _, ...f }) => f),
+    findings: r.findings.map(({ url: _, ...f }) => ({ ...f, ...f.suggestion !== undefined && { suggestion: text(f.suggestion) } })),
     resolved: Array.isArray(r.resolved) ? r.resolved : [],
     checked: Array.isArray(r.checked) ? r.checked.filter((c) => typeof c === "string") : [],
     type: text(r.type),
