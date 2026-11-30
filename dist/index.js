@@ -59523,7 +59523,7 @@ function parseReview(x) {
     findings: r.findings.map(({ url: _, ...f }) => ({ ...f, ...f.suggestion !== undefined && { suggestion: text(f.suggestion) } })),
     resolved: Array.isArray(r.resolved) ? r.resolved : [],
     checked: Array.isArray(r.checked) ? r.checked.filter((c) => typeof c === "string") : [],
-    type: text(r.type),
+    type: text(r.type).replace(/\s*[\r\n]+\s*/g, " "),
     confidence: typeof r.confidence === "number" && Number.isFinite(r.confidence) ? Math.min(100, Math.max(0, Math.round(r.confidence))) : 0,
     claim: text(r.claim),
     impact: text(r.impact),
