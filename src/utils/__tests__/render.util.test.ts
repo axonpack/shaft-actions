@@ -366,6 +366,18 @@ test('parseReview accepts the schema and rejects a bad reply', () => {
   expect(parseReview('not json')).toBeUndefined();
 });
 
+test('parseReview turns a missing or listed summary field into text, so the post cannot fail', () => {
+  const { claim: _, ...noClaim } = review;
+  const findings = [{ ...review.findings[0], suggestion: ['const a = 1;', 'const b = 2;'] }];
+  const reply = { ...noClaim, type: ['bug', 'fix'], impact: null, scope: ['a', 'b'], not_checked: ['docs', 3], confidence: '90', findings };
+  const parsed = parseReview(reply)!;
+  expect(parsed).toMatchObject({ type: 'bug fix', claim: '', impact: '', scope: 'a\nb', not_checked: 'docs', confidence: 0 });
+  expect(parsed.findings[0]!.suggestion).toBe('const a = 1;\nconst b = 2;');
+  expect(() => renderSummary(parsed, place(parsed.findings, files, 'summary'), undefined, info)).not.toThrow();
+  expect(() => renderSummary(parsed, [], undefined, info)).not.toThrow();
+  expect(parseReview({ ...review, confidence: 140 })!.confidence).toBe(100);
+});
+
 test('a check the model left out of checked counts as not checked, not clean', () => {
   const placed = place([finding({ step: 'tests' })], files, 'summary');
   const body = renderSummary({ ...review, checked: ['correctness', 'tests'] }, placed, undefined, { ...info, checks: ['correctness', 'breakage', 'tests', 'docs', 'security'] });

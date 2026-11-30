@@ -59504,6 +59504,8 @@ function parseGates(x) {
     return;
   return x.filter((g) => typeof g?.gate === "string" && GATE_STATUSES.includes(g.status) && typeof g.reason === "string").map(({ gate, status, reason }) => ({ gate, status, reason }));
 }
+var text = (x) => typeof x === "string" ? x : Array.isArray(x) ? x.filter((v) => typeof v === "string").join(`
+`) : "";
 function parseReview(x) {
   const r = x;
   if (!r || !VERDICTS.includes(r.verdict) || typeof r.headline !== "string" || !Array.isArray(r.findings))
@@ -59518,10 +59520,15 @@ function parseReview(x) {
     ...rest,
     ...walkthrough && { walkthrough },
     ...gates && { gates },
-    findings: r.findings.map(({ url: _, ...f }) => f),
+    findings: r.findings.map(({ url: _, ...f }) => ({ ...f, ...f.suggestion !== undefined && { suggestion: text(f.suggestion) } })),
     resolved: Array.isArray(r.resolved) ? r.resolved : [],
     checked: Array.isArray(r.checked) ? r.checked.filter((c) => typeof c === "string") : [],
-    not_checked: r.not_checked ?? ""
+    type: text(r.type).replace(/\s*[\r\n]+\s*/g, " "),
+    confidence: typeof r.confidence === "number" && Number.isFinite(r.confidence) ? Math.min(100, Math.max(0, Math.round(r.confidence))) : 0,
+    claim: text(r.claim),
+    impact: text(r.impact),
+    scope: text(r.scope),
+    not_checked: text(r.not_checked)
   };
 }
 var READ_TOOLS = ["Read", "Grep", "Glob", "Bash"];
